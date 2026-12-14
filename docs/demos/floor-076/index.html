@@ -1177,11 +1177,30 @@ animate();
   if(q.get('autostart'))setTimeout(()=>document.getElementById('startBtn').click(),60);
 }
 
-document.getElementById('startBtn').addEventListener('click',()=>{
+let entering=false;
+function enterWorld(playerId){
+  if(started)return;
   started=true;initAudio();
   document.getElementById('start').classList.add('gone');
-  showBanner('第 76 層','弧光之層 — 門只認光，不認名字');
+  showBanner('第 76 層',playerId?`歡迎，${playerId} — 門只認光，不認名字`:'弧光之層 — 門只認光，不認名字');
   ringBell(PHASES[phaseIdx].bell);
+}
+document.getElementById('startBtn').addEventListener('click',async()=>{
+  if(entering||started)return;entering=true;
+  const q=new URLSearchParams(location.search);
+  if(q.get('autostart')){enterWorld();return;}
+  try{
+    /* 共用 LINK START 登入模組（五感校準＋帳號登入）；單檔離線開啟時自動略過 */
+    const {launchLinkStartLogin}=await import('../../shared/link-start-login.js');
+    document.getElementById('start').classList.add('gone');
+    launchLinkStartLogin({
+      floorNumber:76,
+      floorTitle:'弧光之層',
+      floorSubtitle:'FLOOR 076 // ARCTURIA — THE ARC-LIGHT STRATUM',
+      allowCustomId:true,
+      onComplete:({playerId}={})=>enterWorld(playerId),
+    });
+  }catch(e){enterWorld();}
 });
 </script>
 </body>
